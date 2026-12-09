@@ -38,6 +38,11 @@ object Dict {
         private set
     lateinit var meta: Map<String, String>
         private set
+    /** Bundled recordings: "s:zhong1" syllables and "w:中国" words. */
+    var audio: Set<String> = emptySet()
+        private set
+    var hskKeys: Set<String> = emptySet()
+        private set
 
     /** Copies the database out of the APK when it is missing or the app was updated. Slow: call off the main thread. */
     fun open(context: Context) {
@@ -61,6 +66,8 @@ object Dict {
             while (c.moveToNext()) lists.getOrPut(c.getInt(0) to c.getInt(1)) { mutableListOf() }.add(wordKey(c.getString(2), c.getString(3)))
         }
         hsk = lists
+        hskKeys = lists.values.flatten().toSet()
+        audio = buildSet { d.rawQuery("SELECT name FROM audio", null).use { c -> while (c.moveToNext()) add(c.getString(0)) } }
         db = d
     }
 
@@ -170,6 +177,31 @@ object Dict {
             emptyList()
         }
         return group(r).sortedWith(compareBy({ englishScore(it, q) }, { if (it.hsk2 > 0 || it.hsk3 > 0) 0 else 1 }))
+    }
+
+    /**
+     * Splits Chinese text into dictionary words by longest match, for playing a sentence from recordings.
+     * Returns word keys; punctuation and unknown characters are skipped.
+     */
+    fun segment(text: String): List<String> {
+        val chars = text.codePoints().toArray().map { String(Character.toChars(it)) }
+        val out = mutableListOf<String>()
+        var i = 0
+        while (i < chars.size) {
+            var found: Word? = null
+            var len = minOf(4, chars.size - i)
+            while (len >= 1 && found == null) {
+                val sub = chars.subList(i, i + len).joinToString("")
+                if (sub.all { isHanzi(it) }) {
+                    // Prefer the HSK reading, then the most common one.
+                    val rs = readings(sub)
+                    found = rs.firstOrNull { it.key in hskKeys } ?: rs.firstOrNull()
+                }
+                if (found == null) len--
+            }
+            if (found != null) { out.add(found.key); i += len } else i++
+        }
+        return out
     }
 
     /** Short example sentences containing the word, from Tatoeba. */

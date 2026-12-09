@@ -49,9 +49,12 @@ private val sources = listOf(
             "Modified: only characters used in HSK words are kept, and each entry is stored as compressed JSON. The tools/build_assets.py script in the source repository makes this change.",
     ),
     Source(
-        "Fonts and audio",
-        "Characters are drawn with your phone's own Noto CJK fonts. Pronunciation uses your phone's text-to-speech engine and Mandarin voice.",
+        "Audio",
+        "Native-speaker recordings from audio-cmn by Hugo Lopez (https://github.com/hugolpz/audio-cmn): syllables read by Chen Wang and HSK words read by Yue Tan " +
+            "(from the Shtooka cmn-caen-tan collection). Licensed under Creative Commons Attribution-ShareAlike (CC BY-SA). Bundled as the 24 kbps MP3 files, unchanged. " +
+            "Sentences use your phone's text-to-speech voice if it has a Mandarin one.",
     ),
+    Source("Fonts", "Characters are drawn with your phone's own Noto CJK fonts."),
 )
 
 @Composable

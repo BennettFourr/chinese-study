@@ -3,10 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The dictionary database is generated, not checked in. See README: tools/download.sh, then tools/build_assets.py.
-val dictionaryDb = file("src/main/assets/chinese.db")
-if (!dictionaryDb.exists()) {
-    throw GradleException("Missing ${dictionaryDb.path}. Run tools/download.sh and then python3 -I tools/build_assets.py first.")
+// The dictionary database and audio are generated, not checked in. See README: tools/download.sh, then tools/build_assets.py.
+for (generated in listOf("src/main/assets/chinese.db", "src/main/assets/audio")) {
+    if (!file(generated).exists()) {
+        throw GradleException("Missing app/$generated. Run tools/download.sh and then python3 -I tools/build_assets.py first.")
+    }
 }
 
 android {
@@ -31,6 +32,11 @@ android {
             // Debug-signed so the release APK can be sideloaded as-is.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    androidResources {
+        // Recordings are played straight from the APK, which needs them stored uncompressed.
+        noCompress += "mp3"
     }
 
     buildFeatures {

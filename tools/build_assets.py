@@ -9,6 +9,7 @@ Tables:
   hsk         HSK 2.0 (sys=2, levels 1-6) and HSK 3.0 (sys=3, levels 1-6, 7 = "7-9") word lists
   sentences   Tatoeba Mandarin sentences with one English translation each
   strokes     Make Me a Hanzi stroke outlines and medians (zlib-compressed JSON) for every character used in an HSK word
+  audio       names of bundled recordings ("s:zhong1" syllables, "w:中国" words), copied to assets/audio/ (word files named by hex code points)
   meta        build date and source versions
 """
 import bz2
@@ -16,6 +17,7 @@ import gzip
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
 import zlib
@@ -61,6 +63,7 @@ def main():
         CREATE TABLE hsk (sys INTEGER NOT NULL, level INTEGER NOT NULL, ord INTEGER NOT NULL,
             simp TEXT NOT NULL, pinyin TEXT NOT NULL, PRIMARY KEY (sys, level, simp, pinyin)) WITHOUT ROWID;
         CREATE TABLE sentences (id INTEGER PRIMARY KEY, cmn TEXT NOT NULL, simp TEXT NOT NULL, eng TEXT NOT NULL);
+        CREATE TABLE audio (name TEXT PRIMARY KEY) WITHOUT ROWID;
         CREATE TABLE strokes (cp INTEGER PRIMARY KEY, data BLOB NOT NULL);  -- cp = Unicode code point
         """
     )
@@ -202,6 +205,26 @@ def main():
                 strokes.append((ord(d["character"]), zlib.compress(payload.encode("utf-8"), 9)))
     db.executemany("INSERT INTO strokes VALUES (?,?)", strokes)
     print("Stroke data characters:", len(strokes), "of", len(chars))
+
+    # ---------- audio-cmn recordings ----------
+    audio_src = os.path.join(SRC, "audio", "24k-abr")
+    audio_out = os.path.join(OUT_DIR, "audio")
+    shutil.rmtree(audio_out, ignore_errors=True)
+    names = []
+    for sub, prefix in (("syllabs", "s"), ("hsk", "w")):
+        os.makedirs(os.path.join(audio_out, prefix))
+        for fn in sorted(os.listdir(os.path.join(audio_src, sub))):
+            if not (fn.startswith("cmn-") and fn.endswith(".mp3")):
+                continue
+            name = fn[4:-4]
+            if prefix == "s" and not re.fullmatch(r"[a-z]+[1-5]", name):
+                continue
+            # Android build tools drop asset files with non-ASCII names, so word files are named by code points: 中文 -> 4e2d-6587.mp3
+            out_name = name if prefix == "s" else "-".join("%x" % ord(c) for c in name)
+            shutil.copyfile(os.path.join(audio_src, sub, fn), os.path.join(audio_out, prefix, out_name + ".mp3"))
+            names.append(prefix + ":" + name)
+    db.executemany("INSERT OR IGNORE INTO audio VALUES (?)", [(n,) for n in names])
+    print("Audio recordings:", len(names))
 
     # Valid pinyin syllables (toneless, ü written v), for segmenting pinyin search queries in the app.
     syl_count = {}

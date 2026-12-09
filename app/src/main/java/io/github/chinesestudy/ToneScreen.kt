@@ -68,7 +68,8 @@ fun ToneTab(padding: PaddingValues) {
     var right by rememberSaveable { mutableIntStateOf(0) }
     var asked by rememberSaveable { mutableIntStateOf(0) }
     var run by rememberSaveable { mutableIntStateOf(0) }
-    LaunchedEffect(q) { q?.let { Speech.speak(it.hanzi, Store.data.settings.speechRate * 0.9f) } }
+    fun say(x: ToneQuestion) = if (mode == 0) Speech.syllable(x.pinyin) else Speech.key(wordKey(x.hanzi, x.pinyin))
+    LaunchedEffect(q) { q?.let { say(it) } }
 
     Column(Modifier.padding(padding).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -85,7 +86,7 @@ fun ToneTab(padding: PaddingValues) {
             Text("No practice words available.")
             return@Column
         }
-        FilledIconButton(onClick = { Speech.speak(question.hanzi, Store.data.settings.speechRate * 0.9f) }, modifier = Modifier.size(96.dp)) {
+        FilledIconButton(onClick = { say(question) }, modifier = Modifier.size(96.dp)) {
             Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play again", Modifier.size(48.dp))
         }
         Spacer(Modifier.height(12.dp))

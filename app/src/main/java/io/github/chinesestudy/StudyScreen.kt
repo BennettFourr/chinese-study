@@ -161,7 +161,7 @@ fun StudyScreen(nav: Nav, deck: Deck, session: StudySession) {
             if (w == null) { LaunchedEffect(card) { queue.removeAt(0) }; return@Column }
             LaunchedEffect(card.id, revealed) {
                 // Speak the word when it appears on a recognition card, and on the answer of a recall card.
-                if ((card.kind == RECOGNITION && !revealed) || (card.kind == RECALL && revealed)) Speech.speak(w.simp)
+                if ((card.kind == RECOGNITION && !revealed) || (card.kind == RECALL && revealed)) Speech.word(w)
             }
             Text(
                 (if (card.kind == RECOGNITION) "What does this mean?" else "How do you write this?") + if (card.isNew && card.kind == RECOGNITION) "  · new word" else "",
@@ -188,7 +188,7 @@ fun StudyScreen(nav: Nav, deck: Deck, session: StudySession) {
                 }
                 if (revealed) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { Speech.speak(w.simp) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play") }
+                        IconButton(onClick = { Speech.word(w) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play") }
                         TextButton(onClick = { nav.go(Screen.WordPage(card.key)) }) { Text("Word page") }
                     }
                 }

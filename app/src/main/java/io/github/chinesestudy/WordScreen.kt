@@ -102,7 +102,7 @@ fun WordScreen(nav: Nav, key: String) {
                         if (other != word.hanzi(trad)) Text((if (trad) "Simplified " else "Traditional ") + other, style = hanziStyle(18.sp, !trad), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(tonedPinyin(word.pinyin), style = MaterialTheme.typography.headlineSmall)
                     }
-                    IconButton(onClick = { Speech.speak(word.simp) }, modifier = Modifier.size(56.dp)) {
+                    IconButton(onClick = { Speech.word(word) }, modifier = Modifier.size(56.dp)) {
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play", Modifier.size(32.dp))
                     }
                 }
@@ -125,7 +125,7 @@ fun WordScreen(nav: Nav, key: String) {
             }
             items(examples) { ex ->
                 val text = if (trad) ex.cmn else ex.simp
-                Row(Modifier.fillMaxWidth().clickable { Speech.speak(ex.simp) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable { Speech.sentence(ex.simp) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(highlight(text, word.hanzi(trad).split(" / ").first(), word.simp), style = hanziStyle(20.sp))
                         Text(ex.eng, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -344,17 +344,23 @@ private fun MoreTab(nav: Nav, padding: PaddingValues) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             SectionLabel("Audio")
-            Text("Speech speed: ${"%.2f".format(s.speechRate)}×")
+            Text(
+                "Words and syllables play native-speaker recordings built into the app, so audio works offline on any phone.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.padding(4.dp))
+            Text("Sentence voice speed: ${"%.2f".format(s.speechRate)}×")
             Slider(value = s.speechRate, onValueChange = { v -> Store.settings { it.copy(speechRate = (v * 20).toInt() / 20f) } }, valueRange = 0.5f..1.2f)
             Text(
-                when (Speech.state) {
-                    Speech.State.Ready -> "Using your phone's Mandarin text-to-speech voice."
-                    Speech.State.Starting -> "Text-to-speech is starting…"
-                    else -> "No Mandarin voice found. Tap Test audio for help installing one."
+                when (Speech.ttsState) {
+                    Speech.State.Ready -> "Example sentences use your phone's Mandarin text-to-speech voice."
+                    Speech.State.Starting -> "Checking for a text-to-speech voice…"
+                    else -> "Your phone has no Mandarin text-to-speech voice, so example sentences are pieced together from the word recordings. " +
+                        "For smoother sentences, optionally install an offline engine with a Mandarin voice, such as SherpaTTS or eSpeak NG from F-Droid."
                 },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            WideOutlinedButton("Test audio: 你好，欢迎学习中文") { Speech.speak("你好，欢迎学习中文") }
+            WideOutlinedButton("Test audio: 你好，欢迎学习中文") { Speech.sentence("你好，欢迎学习中文") }
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
             SectionLabel("Your data")
