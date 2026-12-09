@@ -1,0 +1,6 @@
+build/
+.gradle/
+local.properties
+*.apk
+data-src/
+app/src/main/assets/chinese.db
